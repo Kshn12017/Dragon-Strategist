@@ -703,12 +703,17 @@ init python:
         )
 
 
+        # Prefer explicitly selected enemy, then primary. If none, pick any alive enemy.
         target = get_selected_enemy() or get_primary_enemy()
 
         if target is None:
-            end_turn()
-            renpy.restart_interaction()
-            return
+            alive = list_alive_enemies()
+            if alive:
+                target = alive[0]
+            else:
+                end_turn()
+                renpy.restart_interaction()
+                return
 
         damage = max(
             1,

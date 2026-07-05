@@ -46,7 +46,8 @@ label start:
 
     $ active_companions = [first_waifu]
 
-    $ start_battle([goblin, goblin_archer])
+    $ enemies = spawn_enemies(["goblin", "goblin", "goblin_archer"])
+    $ start_battle(enemies)
 
     show screen battle_screen
 

@@ -45,38 +45,57 @@ init python:
             self.mp = self.max_mp
 
 
-    goblin = Enemy(
-        name="Goblin",
+    # Enemy prototypes registry. Use `spawn_enemy` to create distinct instances.
+    enemy_prototypes = {}
 
-        hp=100,
+    enemy_prototypes["goblin"] = {
+        "name": "Goblin",
+        "hp": 100,
+        "attack": 12,
+        "defense": 5,
+        "agility": 8,
+        "stamina": 20,
+        "mp": 0,
+        "xp_reward": 25,
+        "enemy_type": "physical",
+    }
 
-        attack=12,
-        defense=5,
+    enemy_prototypes["goblin_archer"] = {
+        "name": "Goblin Archer",
+        "hp": 80,
+        "attack": 10,
+        "defense": 3,
+        "agility": 10,
+        "stamina": 15,
+        "mp": 0,
+        "xp_reward": 15,
+        "enemy_type": "physical",
+    }
 
-        agility=8,
+    def spawn_enemy(prototype_key):
 
-        stamina=20,
-        mp=0,
+        data = enemy_prototypes.get(prototype_key)
 
-        xp_reward=25,
+        if data is None:
+            return None
 
-        enemy_type="physical"
-    )
+        return Enemy(
+            name=data["name"],
+            hp=data["hp"],
+            attack=data["attack"],
+            defense=data["defense"],
+            agility=data["agility"],
+            stamina=data["stamina"],
+            mp=data["mp"],
+            xp_reward=data["xp_reward"],
+            enemy_type=data["enemy_type"],
+        )
 
-    goblin_archer = Enemy(
-        name="Goblin Archer",
-
-        hp=80,
-
-        attack=10,
-        defense=3,
-
-        agility=10,
-
-        stamina=15,
-        mp=0,
-
-        xp_reward=15,
-
-        enemy_type="physical"
-    )
+    def spawn_enemies(list_of_keys):
+        """Given a list of prototype keys, return a list of Enemy instances."""
+        enemies = []
+        for key in list_of_keys:
+            e = spawn_enemy(key)
+            if e is not None:
+                enemies.append(e)
+        return enemies
