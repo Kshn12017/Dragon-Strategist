@@ -46,11 +46,11 @@ label start:
 
     $ active_companions = [first_waifu]
 
-    $ start_battle(goblin)
+    $ start_battle([goblin, goblin_archer])
 
     show screen battle_screen
 
-    while current_enemy.hp > 0 and player_hp > 0:
+    while get_primary_enemy() and get_primary_enemy().hp > 0 and player_hp > 0:
         $ renpy.pause()
 
     hide screen battle_screen

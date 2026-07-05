@@ -62,3 +62,21 @@ init python:
 
         enemy_type="physical"
     )
+
+    goblin_archer = Enemy(
+        name="Goblin Archer",
+
+        hp=80,
+
+        attack=10,
+        defense=3,
+
+        agility=10,
+
+        stamina=15,
+        mp=0,
+
+        xp_reward=15,
+
+        enemy_type="physical"
+    )

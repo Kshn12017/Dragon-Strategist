@@ -1,21 +1,25 @@
 screen battle_screen():
 
-    if current_enemy:
+    frame:
+        xalign 0.5
+        yalign 0.05
 
-        frame:
-            xalign 0.5
-            yalign 0.05
+        vbox:
 
-            vbox:
+            text "Enemies"
 
-                text "[current_enemy.name]"
-
-                bar:
-                    value current_enemy.hp
-                    range current_enemy.max_hp
-                    xmaximum 500
-
-                text "[current_enemy.hp]/[current_enemy.max_hp]"
+            for idx, enemy in enumerate(store.current_enemies):
+                if enemy.hp > 0:
+                    hbox:
+                        spacing 12
+                        text "[enemy.name]"
+                        bar:
+                            value enemy.hp
+                            range enemy.max_hp
+                            xmaximum 300
+                        text "[enemy.hp]/[enemy.max_hp]"
+                        textbutton "Target":
+                            action Function(select_enemy_by_index, idx)
 
     frame:
         xalign 0.05

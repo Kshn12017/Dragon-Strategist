@@ -1,0 +1,397 @@
+Dragon Strategist - Development Handoff
+Project Overview
+
+Dragon Strategist is a story-driven RPG built in Ren'Py.
+
+The project is being developed with long-term scalability in mind.
+
+Planned systems include:
+
+Investigation gameplay
+Turn-based RPG combat
+Companion system
+Multiple enemies
+Skills
+Equipment
+Character progression
+Quest system
+Crafting
+Shops
+Loot
+Status effects
+
+The current philosophy is:
+
+Never rewrite large systems unnecessarily. Extend existing systems while preserving functionality.
+
+Development Rules
+
+The assistant should always follow these rules:
+
+Do NOT assume the current implementation.
+Before suggesting code changes, ask for the current version of the relevant .rpy file if it has not already been provided.
+Do not rewrite large systems unless absolutely necessary.
+Preserve existing functionality whenever extending a system.
+Always provide code changes using this format:
+CHANGE 1
+
+Find:
+<old code>
+
+Replace with:
+<new code>
+
+Reason:
+<reason>
+Keep every architectural decision scalable.
+Current Project State
+Combat
+
+Implemented:
+
+Turn-based combat
+Player turn
+Enemy turn
+Companion turns
+Skills
+Damage calculation
+Defend action
+XP rewards
+Level ups
+
+Current limitation:
+
+Combat assumes a single enemy:
+
+current_enemy
+
+The next combat milestone is replacing this with a scalable enemy party system.
+
+Player Progression
+
+Implemented:
+
+Levels
+Experience
+Stat points
+Stat allocation
+
+Player stats include:
+
+Strength
+Defense
+Constitution
+Agility
+Dexterity
+Intelligence
+Wisdom
+Resistance
+Luck
+Charisma
+
+Vitals:
+
+HP
+MP
+Stamina
+Character Screen
+
+Implemented.
+
+Supports:
+
+Viewing stats
+Viewing vitals
+Viewing level
+Spending stat points
+
+Working correctly.
+
+Inventory System
+
+Implemented.
+
+Backend:
+
+inventory = []
+
+Helper functions:
+
+add_item()
+remove_item()
+has_item()
+
+Inventory stores Item objects.
+
+Item Architecture
+
+Implemented.
+
+Hierarchy:
+
+Item
+
+├── Equipment
+│     └── Weapon
+│
+├── Consumable
+├── Material
+└── QuestItem
+
+Example items:
+
+Basic Sword
+Basic Staff
+Health Potion
+Goblin Fang
+Equipment System
+
+Implemented.
+
+Uses:
+
+equipment_slots = {
+
+    "weapon": None,
+
+    "armor": None,
+
+    "accessory": None
+
+}
+
+No longer uses:
+
+equipped_weapon
+
+Combat has already been updated to read from:
+
+equipment_slots["weapon"]
+Inventory UI
+
+Implemented.
+
+Supports:
+
+Viewing items
+Selecting items
+Viewing item details
+Equipping weapons
+
+Current behavior:
+
+When inventory opens:
+
+If no item is selected, automatically select:
+
+inventory[0]
+
+This prevents an empty details panel.
+
+Equipment UI
+
+Implemented.
+
+Shows:
+
+Weapon
+Armor
+Accessory
+
+Weapon supports:
+
+Unequip
+
+Armor and Accessory are placeholders.
+
+Quest System
+
+Implemented.
+
+Backend:
+
+Quest
+
+contains:
+
+quest_id
+title
+description
+objectives
+rewards
+completed
+
+Lists:
+
+active_quests
+completed_quests
+
+Functions:
+
+add_quest()
+
+complete_quest()
+Quest UI
+
+Implemented.
+
+Displays:
+
+Active quests
+Description
+Objectives
+
+Uses a simple layout.
+
+RPG Menu
+
+Implemented.
+
+Tabs:
+
+Character
+Inventory
+Equipment
+Quests
+
+Uses:
+
+current_menu_tab
+
+The menu architecture is considered complete.
+
+UI Status
+
+UI has intentionally not been polished.
+
+Goal was to make every system functional first.
+
+Current UI is considered:
+
+Workable
+
+not
+
+Final
+
+Future polish should include:
+
+Better spacing
+Better tab styling
+Active tab highlight
+Icons
+Improved layouts
+Better typography
+
+No major UI redesign is required before gameplay continues.
+
+Combat Architecture Notes
+
+Current combat is built around:
+
+current_enemy
+
+The next combat milestone should be:
+
+current_enemies = []
+
+This will unlock:
+
+Multiple enemies
+Target selection
+Boss encounters
+Area-of-effect skills
+Companion targeting
+
+Do not implement new combat features before replacing the single-enemy assumption.
+
+Suggested Roadmap
+
+Completed:
+
+Combat Foundation          ✅
+Companion System           ✅
+Character Screen           ✅
+Stat Allocation            ✅
+Inventory Backend          ✅
+Inventory UI               ✅
+Item Hierarchy             ✅
+Equipment Slots            ✅
+Equipment UI               ✅
+Quest Backend              ✅
+Quest UI                   ✅
+
+Next milestone:
+
+Combat V2
+
+↓
+
+Multiple Enemy Backend
+
+↓
+
+Target Selection
+
+↓
+
+Enemy AI Improvements
+
+↓
+
+Companion Commands
+
+↓
+
+Status Effects
+
+↓
+
+Loot Drops
+
+↓
+
+Shops
+
+↓
+
+Crafting
+
+↓
+
+World Expansion
+Coding Style
+
+The project intentionally favors readability.
+
+Example:
+
+Instead of:
+
+if player_stat_points <= 0:
+
+we often write:
+
+if (
+    player_stat_points
+    <= 0
+):
+
+Keep this style consistent throughout the project.
+
+Important Reminder for the Assistant
+
+Do not assume file contents.
+
+Whenever implementation changes are required:
+
+Ask for the current version of the relevant .rpy file if it has not been shared in the current chat.
+Preserve all existing functionality.
+Extend systems instead of replacing them.
+Keep the architecture scalable.
+
+Current Development Focus
+
+The UI/menu milestone is complete enough for development.
+
+The next task is to redesign the combat backend to support multiple enemies by replacing the current_enemy architecture with a scalable enemy-party system, while preserving all existing combat functionality.

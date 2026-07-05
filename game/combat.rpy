@@ -3,6 +3,7 @@
 # ==================================================
 
 default current_enemy = None
+default current_enemies = []
 
 default battle_messages = []
 
@@ -494,17 +495,67 @@ init python:
 
         store.current_turn_index = 0
 
+    def get_primary_enemy():
+
+        # Return the first alive enemy from the current_enemies list
+        for e in store.current_enemies:
+            if e.hp > 0:
+                return e
+
+        return None
+
+    def update_primary_enemy():
+
+        # Keep store.current_enemy in sync for backward compatibility
+        store.current_enemy = get_primary_enemy()
+
+    def get_selected_enemy():
+
+        # Return the explicitly selected enemy if alive, otherwise None
+        if getattr(store, 'current_enemy', None) is None:
+            return None
+
+        if store.current_enemy and store.current_enemy.hp > 0:
+            return store.current_enemy
+
+        return None
+
+    def list_alive_enemies():
+
+        return [e for e in store.current_enemies if e.hp > 0]
+
+
+    def select_enemy_by_index(index):
+
+        # Select an enemy from the current_enemies list by index
+        if index < 0 or index >= len(store.current_enemies):
+            return
+
+        store.current_enemy = store.current_enemies[index]
+
+        # If selected enemy is dead, pick the next alive
+        if store.current_enemy.hp <= 0:
+            update_primary_enemy()
+
 # ==================================================
 # BATTLE INITIALIZATION
 # ==================================================
 
 init python:
 
-    def start_battle(enemy):
+    def start_battle(enemies):
 
-        enemy.reset()
+        # Accept either a single Enemy or a list of Enemy
+        if not isinstance(enemies, list):
+            enemies = [enemies]
 
-        store.current_enemy = enemy
+        for enemy in enemies:
+            enemy.reset()
+
+        store.current_enemies = enemies
+
+        # Backwards-compatibility: set current_enemy to primary
+        store.current_enemy = get_primary_enemy()
 
         store.player_defending = False
 
@@ -518,11 +569,18 @@ init python:
 
         store.battle_messages = []
 
-        build_turn_queue([enemy],active_companions)
+        build_turn_queue(store.current_enemies,active_companions)
 
-        add_battle_message(
-            f"{enemy.name} appeared!"
-        )
+        # Announce enemies
+        if len(store.current_enemies) == 1:
+            add_battle_message(
+                f"{store.current_enemies[0].name} appeared!"
+            )
+        else:
+            names = ", ".join([e.name for e in store.current_enemies])
+            add_battle_message(
+                f"{names} appeared!"
+            )
 
         start_first_turn()
 
@@ -644,12 +702,16 @@ init python:
             store.current_actor
         )
 
-        target = store.current_enemy
+
+        target = get_selected_enemy() or get_primary_enemy()
+
+        if target is None:
+            end_turn()
+            renpy.restart_interaction()
+            return
 
         damage = max(
-
             1,
-
             companion_actor.reference.attack
             - target.defense
         )
@@ -657,11 +719,11 @@ init python:
         target.hp -= damage
 
         if target.hp < 0:
-
             target.hp = 0
 
-        add_battle_message(
+        update_primary_enemy()
 
+        add_battle_message(
             f"{companion_actor.name} "
             f"dealt {damage} damage "
             f"to {target.name}."
@@ -680,23 +742,7 @@ init python:
     def check_battle_end():
 
         enemies_alive = [
-
-            combatant
-
-            for combatant
-            in store.battle_combatants
-
-            if (
-                combatant.combatant_type
-                == "enemy"
-            )
-
-            and
-
-            (
-                combatant.reference.hp
-                > 0
-            )
+            e for e in store.current_enemies if e.hp > 0
         ]
 
         if len(enemies_alive) == 0:
@@ -720,18 +766,15 @@ init python:
 
     def battle_victory():
 
-        enemy = store.current_enemy
+        # Sum XP rewards from all defeated enemies
+        total_xp = sum(e.xp_reward for e in store.current_enemies)
 
-        gain_exp(
-            enemy.xp_reward
-        )
+        gain_exp(total_xp)
 
         store.battle_active = False
 
         add_battle_message(
-            f"Victory! "
-            f"Gained "
-            f"{enemy.xp_reward} XP."
+            f"Victory! Gained {total_xp} XP."
         )
 
 
@@ -777,7 +820,7 @@ init python:
 
     def get_enemy_target():
 
-        return store.current_enemy
+        return get_primary_enemy()
 
 
 # ==================================================
@@ -819,6 +862,10 @@ init python:
         target
     ):
 
+        if target is None:
+            add_battle_message("No target.")
+            return
+
         damage = calculate_physical_damage(
             attacker,
             target
@@ -836,6 +883,8 @@ init python:
 
         if target.hp < 0:
             target.hp = 0
+
+        update_primary_enemy()
 
         add_battle_message(
             f"{attacker.name} "
@@ -901,11 +950,11 @@ init python:
         if not is_player_turn():
             return
 
+        target = get_selected_enemy() or get_primary_enemy()
+
         perform_attack(
-
             store.current_actor,
-
-            store.current_enemy
+            target
         )
 
 
@@ -924,29 +973,32 @@ init python:
 
         spend_skill_cost(skill)
 
-        damage = int(
 
+        target = get_selected_enemy() or get_primary_enemy()
+
+        if target is None:
+            add_battle_message("No target.")
+            return
+
+        damage = int(
             (
                 get_physical_damage()
                 * skill.power
             )
-
-            - current_enemy.defense
+            - target.defense
         )
 
         damage = max(1, damage)
 
-        current_enemy.hp -= damage
+        target.hp -= damage
 
-        if current_enemy.hp < 0:
-            current_enemy.hp = 0
+        if target.hp < 0:
+            target.hp = 0
+
+        update_primary_enemy()
 
         add_battle_message(
-
-            f"You used "
-            f"{skill.name} "
-            f"and dealt "
-            f"{damage} damage."
+            f"You used {skill.name} and dealt {damage} damage to {target.name}."
         )
 
         end_turn()
@@ -980,11 +1032,52 @@ init python:
             store.current_actor
         )
 
+        # Choose a target among player and active companions
+
+        def choose_enemy_target():
+
+            allies = []
+
+            # lightweight player wrapper to avoid module imports
+            class _PlayerWrapper:
+                @property
+                def name(self):
+                    return "Player"
+
+                @property
+                def hp(self):
+                    return store.player_hp
+
+                @hp.setter
+                def hp(self, value):
+                    store.player_hp = value
+
+            if store.player_hp > 0:
+                allies.append(_PlayerWrapper())
+
+            for c in store.active_companions:
+                if c.hp > 0:
+                    allies.append(c)
+
+            if not allies:
+                return None
+
+            return random.choice(allies)
+
+        target = choose_enemy_target()
+
+        if target is None:
+            end_turn()
+            renpy.restart_interaction()
+            return
+
         damage = (
             enemy_actor.reference.attack
         )
 
-        if store.player_defending:
+
+        # Apply defend reduction only when targeting player
+        if getattr(target, 'name', None) == 'Player' and store.player_defending:
 
             reduction = (
                 get_defend_reduction()
@@ -1002,14 +1095,14 @@ init python:
 
         damage = max(1, damage)
 
-        store.player_hp -= damage
+        target.hp -= damage
 
-        if store.player_hp < 0:
-            store.player_hp = 0
+        if target.hp < 0:
+            target.hp = 0
 
         add_battle_message(
             f"{enemy_actor.name} "
-            f"dealt {damage} damage."
+            f"dealt {damage} damage to {target.name}."
         )
 
         recover_resources(
