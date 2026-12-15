@@ -42,7 +42,7 @@ init python:
 
         @property
         def defense(self):
-            return store.defense
+            return get_player_defense()
 
 
         @property

@@ -77,6 +77,35 @@ screen inventory_tab():
                                             selected_inventory_item
                                         )
 
+                                elif isinstance(
+                                    selected_inventory_item,
+                                    Armor
+                                ):
+
+                                    text "Type: Armor"
+                                    text "Defense Bonus: +[selected_inventory_item.defense]"
+                                    text "Resistance Bonus: +[selected_inventory_item.resistance]"
+                                    textbutton "Equip":
+                                        action Function(
+                                            equip_armor,
+                                            selected_inventory_item
+                                        )
+
+                                elif isinstance(
+                                    selected_inventory_item,
+                                    Accessory
+                                ):
+
+                                    text "Type: Accessory"
+                                    text "Defense Bonus: +[selected_inventory_item.defense]"
+                                    text "Resistance Bonus: +[selected_inventory_item.resistance]"
+                                    text "Luck Bonus: +[selected_inventory_item.luck]"
+                                    textbutton "Equip":
+                                        action Function(
+                                            equip_accessory,
+                                            selected_inventory_item
+                                        )
+
 
                                 elif isinstance(
                                     selected_inventory_item,
@@ -86,6 +115,17 @@ screen inventory_tab():
                                     text "Type: Consumable"
 
                                     text "[selected_inventory_item.description]"
+
+                                    textbutton "Use":
+                                        action Function(
+                                            use_consumable,
+                                            selected_inventory_item
+                                        )
+                                        sensitive (
+                                            not battle_active
+                                            and selected_inventory_item.name == "Health Potion"
+                                            and player_hp < player_max_hp
+                                        )
 
                                 elif isinstance(
                                     selected_inventory_item,

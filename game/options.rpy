@@ -23,7 +23,7 @@ define config.developer = True
 
 ## The version of the game.
 
-define config.version = "1.0"
+define config.version = "0.2.6(working_menu)"
 
 
 ## Text that is placed on the game's about screen. Place the text between the

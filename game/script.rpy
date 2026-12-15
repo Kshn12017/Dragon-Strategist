@@ -1,16 +1,13 @@
-﻿define config.name = "Dragon Strategist"
-define config.version = "0.2.6(working_menu)"
-
-define p = Character("Strategist")
+﻿define p = Character("Strategist")
 define farmer = Character("Farmer")
 define guard = Character("Captain Rowan")
 
 default clues = []
 
-image airship = im.Scale("images/airship.png", 1920, 1080)
-image village = im.Scale("images/village.png", 1920, 1080)
-image barn = im.Scale("images/barn.png", 1920, 1080)
-image village_night = im.Scale("images/village_night.png", 1920, 1080)
+image airship = Transform("images/airship.png", xysize=(1920, 1080))
+image village = Transform("images/village.png", xysize=(1920, 1080))
+image barn = Transform("images/barn.png", xysize=(1920, 1080))
+image village_night = Transform("images/village_night.png", xysize=(1920, 1080))
 
 init python:
     def add_clue(clue):
@@ -34,6 +31,8 @@ label start:
 
     $ add_item(basic_sword)
     $ add_item(basic_staff)
+    $ add_item(leather_armor)
+    $ add_item(guardian_charm)
 
     $ add_item(health_potion)
     $ add_item(goblin_fang)
@@ -49,9 +48,12 @@ label start:
     $ enemies = spawn_enemies(["goblin", "goblin", "goblin_archer"])
     $ start_battle(enemies)
 
+    "A mixed goblin group appears."
+    "Observe how each enemy carries its own skills and resources."
+
     show screen battle_screen
 
-    while get_primary_enemy() and get_primary_enemy().hp > 0 and player_hp > 0:
+    while battle_active and get_primary_enemy() and get_primary_enemy().hp > 0 and player_hp > 0:
         $ renpy.pause()
 
     hide screen battle_screen
@@ -125,6 +127,8 @@ label village_arrival:
 
     guard "Good."
 
+    $ complete_quest_objective(missing_farmer_quest, "Speak with Captain Rowan")
+
     guard "We already know what happened."
 
     guard "A dragon attacked."
@@ -166,6 +170,8 @@ label investigation_hub:
 
 
 label investigate_barn:
+
+    $ complete_quest_objective(missing_farmer_quest, "Search the barn")
 
     scene barn
     with dissolve

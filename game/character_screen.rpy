@@ -16,6 +16,7 @@ screen character_tab():
             vbox:
                 text "Level: [player_level]"
                 text "Experience: [player_exp]"
+                text "Gold: [player_gold]"
                 text "Available Stat Points: [player_stat_points]"
 
             vbox:

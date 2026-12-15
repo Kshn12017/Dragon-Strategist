@@ -72,7 +72,7 @@ define gui.text_size = 40  ##Text to appear on screen and dailouges
 define gui.name_text_size = 50
 
 ## The size of text in the game's user interface.
-define gui.interface_text_size = 100 ##Main menu option text size
+define gui.interface_text_size = 50 ##Main menu option text size
 
 ## The size of labels in the game's user interface.
 define gui.label_text_size = 40

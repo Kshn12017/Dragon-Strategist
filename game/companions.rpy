@@ -21,6 +21,7 @@ init python:
             self.defense = defense
 
             self.agility = agility
+            self.status_effects = {}
 
 
     first_waifu = Companion(

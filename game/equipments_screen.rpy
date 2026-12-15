@@ -21,17 +21,27 @@ screen equipment_tab():
 
             text "Weapon: Empty"
 
-        if equipment_slots["armor"]:
+        $ armor = equipment_slots["armor"]
 
-            text "Armor: [equipment_slots['armor'].name]"
+        if armor:
+
+            text "Armor: [armor.name]"
+            text "Defense +[armor.defense] | Resistance +[armor.resistance]"
+            textbutton "Unequip Armor":
+                action Function(unequip_armor)
 
         else:
 
             text "Armor: Empty"
 
-        if equipment_slots["accessory"]:
+        $ accessory = equipment_slots["accessory"]
 
-            text "Accessory: [equipment_slots['accessory'].name]"
+        if accessory:
+
+            text "Accessory: [accessory.name]"
+            text "Defense +[accessory.defense] | Resistance +[accessory.resistance] | Luck +[accessory.luck]"
+            textbutton "Unequip Accessory":
+                action Function(unequip_accessory)
 
         else:
 

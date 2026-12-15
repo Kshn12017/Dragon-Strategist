@@ -25,5 +25,12 @@ screen quest_tab():
                         text "[quest.description]"
 
                         for objective in quest.objectives:
+                            if objective in getattr(quest, "completed_objectives", []):
+                                text "[x] [objective]"
+                            else:
+                                text "[ ] [objective]"
 
-                            text "- [objective]"
+        if completed_quests:
+            text "Completed"
+            for quest in completed_quests:
+                text "[quest.title]"
