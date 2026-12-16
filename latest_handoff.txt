@@ -23,6 +23,8 @@ can block status effects; durations tick at turn end.
 target preference, and focus fire against Defense Down targets.
 - Bosses have tier-matched elemental shields. Bosses do not spend MP or
 Stamina.
+- Battle UI uses a scene-first layout with party vitals, selected-target status,
+a skill grid, battle log, action column, and enemy target list.
 - Enemy prototypes support Low (1-30), Mid (31-60), and Endgame (61-100)
 tiers, progression scaling, elemental affinities, level-scaled loot and Gold,
 and region encounter bands via `spawn_region_enemies`.
@@ -55,17 +57,6 @@ prologue. Completing the quest grants typed XP/item rewards once.
 
 ## Missing assets
 
-These image paths are referenced by `game/script.rpy` but are absent from
-`game/images/`:
-
-- `airship.png` - airship travel and mountain scenes
-- `village.png` - Ember Hollow exterior and village scenes
-- `barn.png` - burned barn investigation
-- `village_night.png` - nighttime deduction and ending scenes
-
-The script scales these images to 1920x1080. Add the files at those exact paths
-or update the declarations and scene references together.
-
 This music file is referenced but absent from `game/audio/`:
 
 - `mystery.ogg` - begins after the opening combat, at the `after_start` label
@@ -73,8 +64,7 @@ This music file is referenced but absent from `game/audio/`:
 ## Validation
 
 - Ren'Py project lint exits 0 with no script errors.
-- Current lint warnings are limited to the four missing scene images and the
-missing music file listed above.
+- Current lint warning is limited to the missing music file listed above.
 - Interactive playtesting has not been completed. Test combat turns, target
 selection, flee/surrender, statuses, cooldowns, elemental and boss shields,
 level-based skill unlocks, quest rewards, equipment stats, crafting costs, shop
@@ -82,7 +72,7 @@ purchases, and region spawns.
 
 ## Next steps
 
-1. Add the four scene images and `mystery.ogg`, or revise their references.
+1. Add `mystery.ogg`, or remove/replace its reference.
 2. Run the game and playtest progression, combat, quests, equipment, crafting,
-and shop flows.
+shop flows, and the revised battle HUD.
 3. Fix any runtime regressions found during that pass.

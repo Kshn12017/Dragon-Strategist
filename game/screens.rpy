@@ -100,6 +100,9 @@ screen say(who, what):
     window:
         id "window"
 
+        if battle_active:
+            background None
+
         if who is not None:
 
             window:
@@ -240,7 +243,7 @@ screen quick_menu():
     ## Ensure this appears on top of other screens.
     zorder 100
 
-    if quick_menu:
+    if quick_menu and not battle_active:
 
         hbox:
             style_prefix "quick"
@@ -1524,7 +1527,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu:
+    if quick_menu and not battle_active:
 
         hbox:
             style "quick_menu"
