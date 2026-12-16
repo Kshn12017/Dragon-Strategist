@@ -1,242 +1,173 @@
-Dragon Strategist - Enemy System Design
-Core Philosophy
+markdown
 
-Enemies use the same combat framework as the player. They have HP, MP, Stamina, skills, cooldown logic (if applicable), elemental affinities, and status effects. The main difference is that bosses are designed as "set-piece encounters" and therefore are exempt from MP/Stamina restrictions to create more mechanically interesting fights.
+# Dragon Strategist - Enemy System Design
 
-Difficulty should come from:
+## 1. Core Philosophy
 
-Higher levels (better base stats)
-More skills
-Better AI decisions
-Stronger elemental synergy
-More mechanics instead of simple stat inflation
-Enemy Progression
+Enemies share the player's combat framework, including HP, MP, Stamina, skills, cooldowns, elemental affinities, and status effects.
+
+Bosses are exceptions: they have unlimited MP and Stamina to support mechanically complex encounters.
+
+Difficulty should scale through:
+- Higher levels and base stats.
+- More diverse skills.
+- Smarter AI decisions.
+- Stronger elemental synergies.
+- Additional combat mechanics rather than simple stat inflation.
+
+## 2. Enemy Progression
 
 Enemy strength is determined by Tier and Level.
 
-Low Tier
-Level Range: 1–30
-Skills: 2–3
+| Tier | Level Range | Skills |
+|---|---:|---:|
+| Low | 1–30 | 2–3 |
+| Mid | 31–60 | 3–4 |
+| Endgame | 61–100 | 4–5 |
 
-These are the most common enemies and introduce basic mechanics.
+### World Scaling
 
-Mid Tier
-Level Range: 31–60
-Skills: 3–4
+Enemy levels depend on regional progression, not tier alone.
 
-Higher stats with more varied skill usage.
+- **Early Game:** Low Tier enemies and bosses, levels 1–10.
+- **Mid Game:** Higher-level Low Tier enemies and Mid Tier encounters.
+- **Late Game:** Endgame enemies and bosses.
 
-Endgame Tier
-Level Range: 61–100
-Skills: 4–5
+This allows existing enemy types to remain relevant in later regions.
 
-Designed around stronger synergies and advanced combat mechanics.
+## 3. Boss Progression
 
-World Scaling
+Bosses feature more complex skill combinations and encounter mechanics.
 
-Enemy level is controlled by the game's progression, not by their tier alone.
+| Boss Tier | Skills |
+|---|---:|
+| Low | 5–6 |
+| Mid | 6–7 |
+| Endgame | 8–9 |
 
-Example:
+Boss encounters emphasize skill synergy and mechanics rather than individual attacks.
 
-Beginning area:
+## 4. Enemy Archetypes
 
-Level 1–10 Low Tier enemies
-Low Tier bosses
+Enemies are primarily classified by element:
 
-Later regions:
+- Fire
+- Water
+- Earth
+- Wind
+- Nature
+- Lightning
+- Light
+- Dark
+- Ice
 
-Higher-level Low Tier enemies
-Mid Tier enemies
-Mid Tier bosses
+### Physical Archetype
 
-Late game:
+Physical enemies do not use elemental magic. They specialize in:
+- Weapons.
+- Martial techniques.
+- Physical abilities.
 
-Endgame enemies
-Endgame bosses
+Physical is treated as an additional combat element, allowing it to interact with elemental weaknesses and resistances.
 
-This allows earlier enemy types to remain relevant while naturally increasing in strength.
+## 5. Resource System
 
-Boss Progression
+### Regular Enemies
 
-Bosses are significantly more complex than regular enemies.
+Use:
+- HP
+- MP
+- Stamina
 
-Low Tier Boss
-Skills: 5–6
-Mid Tier Boss
-Skills: 6–7
-Endgame Boss
-Skills: 8–9
+Skills consume MP and/or Stamina according to their costs.
 
-Bosses are designed around complete skill combinations rather than individual attacks.
+### Bosses
 
-Enemy Archetypes
+- Unlimited MP and Stamina.
+- No resource consumption restrictions.
+- Designed around encounter mechanics rather than resource management.
 
-Enemies are primarily classified by element, not combat role.
+### Basic Attacks
 
-Examples:
+Every enemy has a Basic Attack.
 
-Fire
-Water
-Earth
-Wind
-Nature
-Lightning
-Light
-Dark
-Ice
-etc.
+- Costs no MP or Stamina.
+- Restores approximately 5–10% MP or Stamina.
+- Damage depends on enemy type.
 
-There is also a special archetype:
+Basic Attacks ensure enemies remain functional after exhausting their resources.
 
-Physical
+## 6. Enemy AI
 
-Physical enemies do not use elemental magic.
+Enemy AI uses weighted decision-making rather than pure randomness.
 
-Instead, they fight using:
+Each turn, available actions are evaluated according to priorities.
 
-Weapons
-Martial techniques
-Physical abilities
+### Priority 1: Resource Recovery
+- If MP falls below approximately 5–10%, prioritize MP recovery.
+- Use recovery skills when available.
+- Otherwise, use Basic Attacks to restore resources.
 
-Mechanically, Physical is treated as another combat element, allowing it to fit into the existing elemental resistance and weakness system.
+### Priority 2: Debuffs
+- Prioritize applying available debuffs.
+- Avoid reapplying debuffs already active on the player or companions.
 
-Resources
-Regular Enemies
+### Priority 3: Offensive Skills
+- Select offensive skills using weighted probabilities.
+- Different skills have different usage weights to create varied but predictable behavior patterns.
 
-Regular enemies use:
-
-HP
-MP
-Stamina
-
-Every skill consumes MP and/or Stamina according to its cost.
-
-Bosses
-
-Bosses do not consume MP or Stamina.
-
-Their resources are effectively unlimited, allowing encounters to focus on mechanics rather than resource depletion.
-
-Basic Attacks
-
-Every enemy possesses a Basic Attack.
-
-Properties:
-
-Costs no MP
-Costs no Stamina
-Restores approximately 5–10% MP or Stamina
-Damage depends on enemy type
-
-This prevents enemies from becoming completely helpless after exhausting their resources.
-
-Skill Counts
-Enemy Type	Skills
-Low Tier Enemy	2–3
-Mid Tier Enemy	3–4
-Endgame Enemy	4–5
-Low Boss	5–6
-Mid Boss	6–7
-Endgame Boss	8–9
-AI System
-
-The AI uses weighted decision-making, not pure randomness.
-
-Each turn, it evaluates available skills and assigns priorities.
-
-Priority 1 — Resource Recovery
-
-If MP falls below a threshold (roughly 5–10%):
-
-Use an MP recovery skill if available.
-Otherwise rely on Basic Attacks until enough MP is restored.
-Priority 2 — Apply Debuffs
-
-If the enemy possesses debuff skills:
-
-Apply them first.
-Do not reapply a debuff that is already active on the player or companions.
-Priority 3 — Offensive Skills
-
-Use offensive abilities according to weighted probabilities.
-
-Different skills can have different usage weights, making certain attacks more or less common without becoming completely predictable.
-
-Basic Attack Fallback
-
+### Basic Attack Fallback
 When resources are insufficient:
+- Use Basic Attack.
+- Restore MP/Stamina.
+- Resume normal skill usage when resources recover.
 
-Use Basic Attack.
-Restore MP/Stamina.
-Resume normal skill usage once resources recover.
-MP Recovery Skills
+### MP Recovery Skills
+Certain elemental enemies possess dedicated MP recovery abilities, allowing them to restore resources proactively instead of relying entirely on Basic Attacks.
 
-Some elements possess dedicated MP restoration abilities.
-
-These enemies recover resources proactively instead of relying solely on Basic Attacks.
-
-This creates greater tactical variety between elements.
-
-Boss Shield System
+## 7. Boss Elemental Shield System
 
 Every boss possesses an elemental shield matching its primary element.
 
 Examples:
+- Fire Shield.
+- Water Shield.
+- Earth Shield.
+- Nature Shield.
 
-Fire Shield
-Water Shield
-Earth Shield
-Nature Shield
+Shields have independent durability and interact with elemental attacks.
 
-The shield has its own durability and follows elemental interactions.
+| Interaction | Result |
+|---|---|
+| Same Element | Reinforces or heals the shield. |
+| Opposing Element | Deals bonus shield damage. |
+| Neutral Element | Deals normal damage (1×). |
 
-Same Element
+This encourages players to exploit elemental weaknesses instead of relying exclusively on raw damage.
 
-Attacking a shield with its own element heals or reinforces the shield.
+## 8. Shared Skill System
 
-Example:
+Players and enemies should use the same skill definitions.
 
-Fire attack → Fire Shield
+Benefits:
+- Single source of truth for damage formulas and effects.
+- Reduced code duplication.
+- Easier balancing and maintenance.
+- New skills can be assigned to enemy loadouts without duplicating implementations.
 
-Result:
+Enemy behavior should be controlled through AI logic and skill metadata, including:
+- Role.
+- Resource cost.
+- Element.
+- Priority.
+- Tags.
 
-Shield durability increases.
-Opposite Element
+Enemy-exclusive skills should only be created for unique mechanics that players cannot access.
 
-The direct opposing element deals bonus damage to the shield.
+## 9. Overall Design Goals
 
-Example:
+- **Early Game:** Introduce basic combat mechanics through straightforward enemies.
+- **Mid Game:** Introduce stronger elemental interactions, improved AI, and varied skill combinations.
+- **Late Game:** Deliver challenging encounters requiring elemental strategy, status management, and tactical decisions.
 
-Water attack → Fire Shield
-
-Result:
-
-Increased shield damage.
-Neutral Elements
-
-All other elements deal normal damage (1× multiplier).
-
-This system encourages players to exploit elemental weaknesses rather than relying on raw damage output.
-
-Shared Skill System
-
-Given your current implementation, I recommend using the exact same skill definitions for both players and enemies.
-
-Advantages:
-
-One source of truth for formulas and effects.
-Less duplicated code.
-Easier balancing and maintenance.
-New skills automatically become available for enemy loadouts if appropriate.
-
-Enemy behavior should be driven by AI logic and skill metadata (such as role, cost, element, priority, or tags), rather than maintaining separate "enemy versions" of identical skills. Only create enemy-exclusive skills when they represent unique mechanics that players should never access.
-
-Overall Design Goals
-
-The enemy system is intended to create progressively richer encounters:
-
-Early game: Teach core mechanics with simple enemies and straightforward skill use.
-Mid game: Introduce stronger elemental interactions, better AI, and more varied skill combinations.
-Late game: Challenge the player with highly synergistic enemies and bosses that require exploiting elemental weaknesses, managing status effects, and making strategic decisions rather than simply overpowering them with stats.
-
-This structure also scales well as you add new elements, skills, and enemy types without requiring major changes to the underlying combat system.
+The system should remain expandable as new elements, skills, enemy types, and boss mechanics are introduced, without requiring major changes to the underlying combat framework.
